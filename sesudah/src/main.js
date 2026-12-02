@@ -2,7 +2,9 @@
 // Aplikasi ini BERFUNGSI, tetapi semua hal ditumpuk di satu berkas dan satu fungsi besar.
 // Tugas Anda: rapikan menjadi modul, komponen, dan penyimpanan yang aman TANPA mengubah perilakunya.
  
-var catatan = JSON.parse(localStorage.getItem('catatan-kuliah')) || [];
+import { muat, simpan } from './storage.js';
+
+var catatan = muat();
 var kataCari = '';
  
 function render() {
@@ -37,7 +39,7 @@ function render() {
   if (jumlahSemat === 0) sematan.innerHTML = '<p class="kosong">Belum ada catatan yang disematkan.</p>';
   if (hasil.length === 0) semua.innerHTML = '<p class="kosong">Tidak ada catatan.</p>';
   info.textContent = hasil.length + ' catatan, ' + jumlahSemat + ' disematkan';
-  localStorage.setItem('catatan-kuliah', JSON.stringify(catatan));
+  simpan(catatan);
 }
  
 function sematkan(id) {
