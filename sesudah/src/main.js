@@ -25,14 +25,14 @@ function render() {
       sematan.innerHTML +=
         '<div class="kartu"><small>' + c.mk + '</small><h3>' + c.judul + '</h3>' +
         '<small>' + new Date(c.dibuat).toLocaleDateString('id-ID') + '</small>' +
-        '<div class="aksi"><button onclick="sematkan(' + c.id + ')">Lepas</button>' +
-        '<button onclick="hapus(' + c.id + ')">Hapus</button></div></div>';
+        '<div class="aksi"><button data-aksi="semat" data-id="' + c.id + '">Lepas</button>' +
+        '<button data-aksi="hapus" data-id="' + c.id + '">Hapus</button></div></div>';
     }
     semua.innerHTML +=
       '<div class="kartu"><small>' + c.mk + '</small><h3>' + c.judul + '</h3>' +
       '<small>' + new Date(c.dibuat).toLocaleDateString('id-ID') + '</small>' +
-      '<div class="aksi"><button onclick="sematkan(' + c.id + ')">' + (c.disematkan ? 'Lepas' : 'Sematkan') + '</button>' +
-      '<button onclick="hapus(' + c.id + ')">Hapus</button></div></div>';
+      '<div class="aksi"><button data-aksi="semat" data-id="' + c.id + '">' + (c.disematkan ? 'Lepas' : 'Sematkan') + '</button>' +
+      '<button data-aksi="hapus" data-id="' + c.id + '">Hapus</button></div></div>';
   }
   if (jumlahSemat === 0) sematan.innerHTML = '<p class="kosong">Belum ada catatan yang disematkan.</p>';
   if (hasil.length === 0) semua.innerHTML = '<p class="kosong">Tidak ada catatan.</p>';
@@ -72,4 +72,15 @@ document.getElementById('cari').addEventListener('input', function (e) {
   render();
 });
  
+// Delegasi event: satu pendengar di tiap daftar menggantikan atribut onclick.
+function tanganiKlik(e) {
+  var tombol = e.target.closest('button[data-aksi]');
+  if (!tombol) return;
+  var id = Number(tombol.dataset.id);
+  if (tombol.dataset.aksi === 'semat') sematkan(id);
+  else if (tombol.dataset.aksi === 'hapus') hapus(id);
+}
+document.getElementById('sematan').addEventListener('click', tanganiKlik);
+document.getElementById('semua').addEventListener('click', tanganiKlik);
+
 render();
