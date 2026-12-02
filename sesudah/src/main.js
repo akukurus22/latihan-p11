@@ -2,9 +2,8 @@
 // Aplikasi ini BERFUNGSI, tetapi semua hal ditumpuk di satu berkas dan satu fungsi besar.
 // Tugas Anda: rapikan menjadi modul, komponen, dan penyimpanan yang aman TANPA mengubah perilakunya.
  
-import { muat, simpan } from './storage.js';
+import * as state from './state.js';
 
-var catatan = muat();
 var kataCari = '';
  
 function render() {
@@ -13,12 +12,7 @@ function render() {
   var info = document.getElementById('info');
   sematan.innerHTML = '';
   semua.innerHTML = '';
-  var hasil = [];
-  for (var i = 0; i < catatan.length; i++) {
-    if (catatan[i].judul.toLowerCase().indexOf(kataCari.toLowerCase()) !== -1) {
-      hasil.push(catatan[i]);
-    }
-  }
+  var hasil = state.cari(kataCari);
   var jumlahSemat = 0;
   for (var j = 0; j < hasil.length; j++) {
     var c = hasil[j];
@@ -39,32 +33,24 @@ function render() {
   if (jumlahSemat === 0) sematan.innerHTML = '<p class="kosong">Belum ada catatan yang disematkan.</p>';
   if (hasil.length === 0) semua.innerHTML = '<p class="kosong">Tidak ada catatan.</p>';
   info.textContent = hasil.length + ' catatan, ' + jumlahSemat + ' disematkan';
-  simpan(catatan);
 }
  
 function sematkan(id) {
-  for (var i = 0; i < catatan.length; i++) {
-    if (catatan[i].id === id) catatan[i].disematkan = !catatan[i].disematkan;
-  }
+  state.alihSemat(id);
   render();
 }
- 
+
 function hapus(id) {
   if (!confirm('Hapus catatan ini?')) return;
-  var baru = [];
-  for (var i = 0; i < catatan.length; i++) {
-    if (catatan[i].id !== id) baru.push(catatan[i]);
-  }
-  catatan = baru;
+  state.hapus(id);
   render();
 }
- 
+
 document.getElementById('form').addEventListener('submit', function (e) {
   e.preventDefault();
   var judul = document.getElementById('judul').value.trim();
   if (judul === '') return;
-  catatan.push({ id: Date.now(), judul: judul, mk: document.getElementById('mk').value,
-                 dibuat: new Date().toISOString(), disematkan: false });
+  state.tambah(judul, document.getElementById('mk').value);
   document.getElementById('judul').value = '';
   render();
 });
