@@ -1,74 +1,41 @@
-// Catatan Kuliah — kode latihan Tugas P11-P12, Praktikum Pemrograman Visual (TB033109)
-// Aplikasi ini BERFUNGSI, tetapi semua hal ditumpuk di satu berkas dan satu fungsi besar.
-// Tugas Anda: rapikan menjadi modul, komponen, dan penyimpanan yang aman TANPA mengubah perilakunya.
- 
+// main.js — titik masuk: merangkai state dan ui, memasang event, dan memegang konfirmasi pengguna.
 import * as state from './state.js';
+import { el, tampilkan, bacaForm, kosongkanJudul } from './ui.js';
 
-var kataCari = '';
- 
-function render() {
-  var sematan = document.getElementById('sematan');
-  var semua = document.getElementById('semua');
-  var info = document.getElementById('info');
-  sematan.innerHTML = '';
-  semua.innerHTML = '';
-  var hasil = state.cari(kataCari);
-  var jumlahSemat = 0;
-  for (var j = 0; j < hasil.length; j++) {
-    var c = hasil[j];
-    if (c.disematkan) {
-      jumlahSemat++;
-      sematan.innerHTML +=
-        '<div class="kartu"><small>' + c.mk + '</small><h3>' + c.judul + '</h3>' +
-        '<small>' + new Date(c.dibuat).toLocaleDateString('id-ID') + '</small>' +
-        '<div class="aksi"><button data-aksi="semat" data-id="' + c.id + '">Lepas</button>' +
-        '<button data-aksi="hapus" data-id="' + c.id + '">Hapus</button></div></div>';
-    }
-    semua.innerHTML +=
-      '<div class="kartu"><small>' + c.mk + '</small><h3>' + c.judul + '</h3>' +
-      '<small>' + new Date(c.dibuat).toLocaleDateString('id-ID') + '</small>' +
-      '<div class="aksi"><button data-aksi="semat" data-id="' + c.id + '">' + (c.disematkan ? 'Lepas' : 'Sematkan') + '</button>' +
-      '<button data-aksi="hapus" data-id="' + c.id + '">Hapus</button></div></div>';
-  }
-  if (jumlahSemat === 0) sematan.innerHTML = '<p class="kosong">Belum ada catatan yang disematkan.</p>';
-  if (hasil.length === 0) semua.innerHTML = '<p class="kosong">Tidak ada catatan.</p>';
-  info.textContent = hasil.length + ' catatan, ' + jumlahSemat + ' disematkan';
-}
- 
-function sematkan(id) {
-  state.alihSemat(id);
-  render();
+let kataCari = '';
+
+function segarkan() {
+  tampilkan(state.cari(kataCari));
 }
 
-function hapus(id) {
-  if (!confirm('Hapus catatan ini?')) return;
-  state.hapus(id);
-  render();
-}
-
-document.getElementById('form').addEventListener('submit', function (e) {
-  e.preventDefault();
-  var judul = document.getElementById('judul').value.trim();
-  if (judul === '') return;
-  state.tambah(judul, document.getElementById('mk').value);
-  document.getElementById('judul').value = '';
-  render();
-});
- 
-document.getElementById('cari').addEventListener('input', function (e) {
-  kataCari = e.target.value;
-  render();
-});
- 
-// Delegasi event: satu pendengar di tiap daftar menggantikan atribut onclick.
 function tanganiKlik(e) {
-  var tombol = e.target.closest('button[data-aksi]');
+  const tombol = e.target.closest('button[data-aksi]');
   if (!tombol) return;
-  var id = Number(tombol.dataset.id);
-  if (tombol.dataset.aksi === 'semat') sematkan(id);
-  else if (tombol.dataset.aksi === 'hapus') hapus(id);
+  const id = Number(tombol.dataset.id);
+  if (tombol.dataset.aksi === 'semat') {
+    state.alihSemat(id);
+  } else if (tombol.dataset.aksi === 'hapus') {
+    if (!confirm('Hapus catatan ini?')) return;
+    state.hapus(id);
+  }
+  segarkan();
 }
-document.getElementById('sematan').addEventListener('click', tanganiKlik);
-document.getElementById('semua').addEventListener('click', tanganiKlik);
 
-render();
+el.form.addEventListener('submit', (e) => {
+  e.preventDefault();
+  const { judul, mk } = bacaForm();
+  if (judul === '') return;
+  state.tambah(judul, mk);
+  kosongkanJudul();
+  segarkan();
+});
+
+el.cari.addEventListener('input', (e) => {
+  kataCari = e.target.value;
+  segarkan();
+});
+
+el.sematan.addEventListener('click', tanganiKlik);
+el.semua.addEventListener('click', tanganiKlik);
+
+segarkan();
